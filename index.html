@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ascenda RPG</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="onboardingOverlay" class="onboarding-overlay">
+      <section class="onboarding-card">
+        <p class="eyebrow">Criacao do personagem</p>
+        <h2>Defina quem entra na jornada</h2>
+        <p class="onboarding-copy">
+          Antes de iniciar, escolha a identidade visual do seu heroi.
+        </p>
+        <form id="onboardingForm" class="onboarding-form">
+          <label>
+            Nome do personagem
+            <input
+              id="setupCharacterName"
+              name="characterName"
+              type="text"
+              maxlength="32"
+              placeholder="Ex: Kael, Nyra, Orion"
+              required
+            />
+          </label>
+
+          <label>
+            Sexo
+            <select id="setupSex" name="sex">
+              <option value="male">Masculino</option>
+              <option value="female">Feminino</option>
+              <option value="neutral">Neutro</option>
+            </select>
+          </label>
+
+          <label>
+            Estilo fisico
+            <select id="setupBuild" name="build">
+              <option value="balanced">Equilibrado</option>
+              <option value="athletic">Atletico</option>
+              <option value="lean">Agil</option>
+              <option value="arcane">Mistico</option>
+            </select>
+          </label>
+
+          <label>
+            Tom de pele
+            <select id="setupSkinTone" name="skinTone">
+              <option value="light">Claro</option>
+              <option value="tan">Medio</option>
+              <option value="brown">Moreno</option>
+              <option value="dark">Escuro</option>
+            </select>
+          </label>
+
+          <label>
+            Cabelo
+            <select id="setupHairStyle" name="hairStyle">
+              <option value="short">Curto</option>
+              <option value="long">Longo</option>
+              <option value="ponytail">Preso</option>
+              <option value="shaved">Raspado</option>
+            </select>
+          </label>
+
+          <button class="primary-button" type="submit">Iniciar jornada</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="app-shell">
+      <main class="rpg-layout">
+        <section class="rpg-panel left-panel">
+          <div class="panel-banner">Inventory</div>
+          <div class="rpg-frame portrait-frame">
+            <div class="frame-inner">
+              <div class="panel-topline">
+                <div>
+                  <p class="eyebrow">RPG da vida real</p>
+                  <h1>Ascenda</h1>
+                </div>
+                <button id="editCharacterButton" class="ghost-button" type="button">Editar visual</button>
+              </div>
+
+              <div class="portrait-stage">
+                <div id="characterAvatar" class="character-avatar">
+                  <div id="avatarAura" class="avatar-aura"></div>
+                  <div id="avatarBody" class="avatar-body">
+                    <div id="avatarHat" class="avatar-hat"></div>
+                    <div id="avatarHatBand" class="avatar-hat-band"></div>
+                    <div id="avatarHair" class="avatar-hair"></div>
+                    <div id="avatarHead" class="avatar-head">
+                      <div id="avatarGoggles" class="avatar-goggles"></div>
+                      <div id="avatarEyes" class="avatar-eyes"></div>
+                    </div>
+                    <div id="avatarCoat" class="avatar-coat"></div>
+                    <div class="avatar-torso"></div>
+                    <div id="avatarBelt" class="avatar-belt"></div>
+                    <div class="avatar-arms">
+                      <span id="leftArm" class="arm"></span>
+                      <span id="rightArm" class="arm"></span>
+                    </div>
+                    <div class="avatar-legs">
+                      <span id="leftLeg" class="leg"></span>
+                      <span id="rightLeg" class="leg"></span>
+                    </div>
+                    <div class="avatar-boots">
+                      <span class="boot"></span>
+                      <span class="boot"></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="character-meta">
+                <strong id="characterNameValue">Heroi sem nome</strong>
+                <span id="characterSummary">Uma run pronta para ganhar identidade.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rpg-frame slot-frame">
+            <div class="slot-grid" aria-label="Espacos do inventario">
+              <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+              <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+              <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+              <span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span><span class="slot"></span>
+            </div>
+          </div>
+
+          <details class="rpg-box" open>
+            <summary class="rpg-box-summary">
+              <div>
+                <h2>Missoes sugeridas</h2>
+                <span class="panel-note">Objetivos proporcionais ao nivel atual</span>
+              </div>
+              <button id="refreshMissionsButton" class="ghost-button" type="button">Atualizar</button>
+            </summary>
+            <div class="rpg-box-content">
+              <div id="missionsList" class="mission-list"></div>
+            </div>
+          </details>
+
+          <details class="rpg-box">
+            <summary class="rpg-box-summary">
+              <div>
+                <h2>Registro recente</h2>
+                <span class="panel-note">Ultimas acoes da sua jornada</span>
+              </div>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="rpg-box-content">
+              <div id="historyList" class="history-list"></div>
+            </div>
+          </details>
+        </section>
+
+        <section class="rpg-panel right-panel">
+          <div class="panel-banner">Character</div>
+
+          <div class="top-stat-row">
+            <article class="top-stat-card">
+              <span>Character Name</span>
+              <strong id="characterNameTop">Heroi sem nome</strong>
+            </article>
+            <article class="top-stat-card">
+              <span>Class</span>
+              <strong id="classValue">Indefinida</strong>
+            </article>
+            <article class="top-stat-card">
+              <span>Level</span>
+              <strong id="levelValue">1</strong>
+            </article>
+          </div>
+
+          <details class="rpg-box" open>
+            <summary class="rpg-box-summary">
+              <div>
+                <h2>Status</h2>
+                <span class="panel-note">XP, estado, sequencia e progresso atual</span>
+              </div>
+              <button id="resetButton" class="ghost-button" type="button">Reiniciar</button>
+            </summary>
+            <div class="rpg-box-content">
+              <div class="xp-block">
+                <div class="xp-meta">
+                  <span>XP atual</span>
+                  <strong id="xpText">0 / 100</strong>
+                </div>
+                <div class="xp-bar">
+                  <div id="xpFill" class="xp-fill"></div>
+                </div>
+              </div>
+              <div class="vitals-grid">
+                <article class="vital-card">
+                  <span>Estado</span>
+                  <strong id="conditionValue">Vigoroso</strong>
+                </article>
+                <article class="vital-card">
+                  <span>Sequencia</span>
+                  <strong id="streakValue">0 dias</strong>
+                </article>
+                <article class="vital-card">
+                  <span>Ultima acao</span>
+                  <strong id="lastActionValue">Nenhuma</strong>
+                </article>
+              </div>
+            </div>
+          </details>
+
+          <details class="rpg-box" open>
+            <summary class="rpg-box-summary">
+              <div>
+                <h2>Atributos</h2>
+                <span id="attrCapText" class="panel-note">Limite total de status: 6 / 10</span>
+              </div>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="rpg-box-content">
+              <div class="status-screen">
+                <div class="status-column">
+                  <div class="status-column-header">
+                    <span>Status</span>
+                    <strong id="statusPointValue">0 livres</strong>
+                  </div>
+                  <div id="attributesList" class="status-list"></div>
+                </div>
+                <div class="radar-column">
+                  <div class="status-column-header">
+                    <span>Mapa de atributos</span>
+                    <strong id="radarRankValue">Rank inicial</strong>
+                  </div>
+                  <div class="radar-shell">
+                    <svg id="statusRadar" class="status-radar" viewBox="0 0 300 300" aria-label="Grafico de atributos">
+                      <g class="radar-grid">
+                        <polygon points="150,36 248,93 248,207 150,264 52,207 52,93"></polygon>
+                        <polygon points="150,61 226,105 226,195 150,239 74,195 74,105"></polygon>
+                        <polygon points="150,86 205,118 205,182 150,214 95,182 95,118"></polygon>
+                        <polygon points="150,111 183,130 183,170 150,189 117,170 117,130"></polygon>
+                        <polygon points="150,136 162,143 162,157 150,164 138,157 138,143"></polygon>
+                        <line x1="150" y1="150" x2="150" y2="36"></line>
+                        <line x1="150" y1="150" x2="248" y2="93"></line>
+                        <line x1="150" y1="150" x2="248" y2="207"></line>
+                        <line x1="150" y1="150" x2="150" y2="264"></line>
+                        <line x1="150" y1="150" x2="52" y2="207"></line>
+                        <line x1="150" y1="150" x2="52" y2="93"></line>
+                      </g>
+                      <polygon id="radarShape" class="radar-shape" points=""></polygon>
+                      <g class="radar-labels">
+                        <text x="150" y="20">FOR</text>
+                        <text x="258" y="88">CAR</text>
+                        <text x="258" y="221">SAB</text>
+                        <text x="150" y="288">INT</text>
+                        <text x="15" y="221">CON</text>
+                        <text x="15" y="88">DES</text>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="rpg-box">
+            <summary class="rpg-box-summary">
+              <div>
+                <h2>Registrar acao</h2>
+                <span class="panel-note">Cada acao move seu personagem</span>
+              </div>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="rpg-box-content">
+              <form id="identityForm" class="identity-form framed-form">
+                <label>
+                  Nome do personagem
+                  <div class="identity-row">
+                    <input
+                      id="characterNameInput"
+                      name="characterName"
+                      type="text"
+                      maxlength="32"
+                      placeholder="Ex: Cael, Aurora, Darius"
+                    />
+                    <button class="ghost-button" type="submit">Salvar nome</button>
+                  </div>
+                </label>
+              </form>
+
+              <form id="actionForm" class="action-form">
+                <label>
+                  Nome da acao
+                  <input
+                    id="actionName"
+                    name="actionName"
+                    type="text"
+                    maxlength="60"
+                    placeholder="Ex: treino de pernas, 40 min de estudo"
+                    required
+                  />
+                </label>
+                <label>
+                  Atributo principal
+                  <select id="primaryAttribute" name="primaryAttribute"></select>
+                </label>
+                <label>
+                  Dificuldade
+                  <select id="difficulty" name="difficulty">
+                    <option value="1">Facil</option>
+                    <option value="2" selected>Media</option>
+                    <option value="3">Dificil</option>
+                    <option value="4">Epica</option>
+                  </select>
+                </label>
+                <label>
+                  Tipo de missao
+                  <select id="missionType" name="missionType">
+                    <option value="daily">Diaria</option>
+                    <option value="weekly">Semanal</option>
+                    <option value="challenge">Desafio</option>
+                    <option value="recovery">Recuperacao</option>
+                  </select>
+                </label>
+                <label>
+                  Esforco em minutos
+                  <input id="duration" name="duration" type="number" min="5" max="300" value="25" />
+                </label>
+                <label>
+                  Observacao
+                  <textarea
+                    id="notes"
+                    name="notes"
+                    rows="3"
+                    maxlength="180"
+                    placeholder="Ex: completei mesmo sem vontade"
+                  ></textarea>
+                </label>
+                <button class="primary-button" type="submit">Concluir missao</button>
+              </form>
+            </div>
+          </details>
+
+          <details class="rpg-box">
+            <summary class="rpg-box-summary">
+              <div>
+                <h2>Recompensas</h2>
+                <span class="panel-note">Titulos e habilidades da jornada</span>
+              </div>
+              <span class="accordion-icon" aria-hidden="true"></span>
+            </summary>
+            <div class="rpg-box-content">
+              <div class="reward-grid">
+                <article class="reward-card">
+                  <span>Titulos</span>
+                  <ul id="titlesList" class="token-list"></ul>
+                </article>
+                <article class="reward-card">
+                  <span>Habilidades</span>
+                  <ul id="skillsList" class="token-list"></ul>
+                </article>
+              </div>
+            </div>
+          </details>
+        </section>
+      </main>
+    </div>
+
+    <template id="attributeTemplate">
+      <article class="status-row">
+        <div class="status-row-copy">
+          <h3></h3>
+          <p></p>
+        </div>
+        <div class="status-row-meta">
+          <strong class="attribute-value"></strong>
+          <span class="attribute-progress"></span>
+        </div>
+      </article>
+    </template>
+
+    <template id="missionTemplate">
+      <article class="mission-card">
+        <div>
+          <h3></h3>
+          <p></p>
+        </div>
+        <span class="mission-tag"></span>
+      </article>
+    </template>
+
+    <template id="historyTemplate">
+      <article class="history-card">
+        <div class="history-header">
+          <strong></strong>
+          <span></span>
+        </div>
+        <p></p>
+      </article>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+  </html>
